@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>ระบบจัดการหนังสือห้องสมุด</title>
+
+<link rel="stylesheet"
+ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{
+    box-sizing:border-box;
+    font-family:"Segoe UI", sans-serif;
+}
+
+body{
+    margin:0;
+    background: linear-gradient(120deg,#e8f3ff,#f7fbff);
+}
+
+.container{
+    width:95%;
+    height:90vh;
+    margin:30px auto;
+    background:#fff;
+    border-radius:25px;
+    display:flex;
+    box-shadow:0 20px 40px rgba(0,0,0,0.15);
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:240px;
+    background:#5d9de7;
+    border-radius:25px 0 0 25px;
+    padding:25px;
+}
+
+.logo{
+    font-weight:bold;
+    font-size:20px;
+    color:#000000;
+    margin-bottom:30px;
+}
+
+.menu{
+    display:flex;
+    align-items:center;
+    padding:12px 15px;
+    border-radius:12px;
+    margin-bottom:12px;
+    cursor:pointer;
+}
+
+.menu i{
+    margin-right:12px;
+    color:#000000;
+    width:20px;
+}
+/* ตอนยังไม่เลือก */
+.menu-item:not(.active){
+    color:#000;
+}
+
+/* ตอนเลือก */
+.menu-item.active{
+    background:#fff;
+    font-weight:bold;
+}
+
+.menu.active,
+.menu:hover{
+    background:#dbeaff;
+}
+
+/* CONTENT */
+.content{
+    flex:1;
+    padding:30px;
+}
+
+/* PAGE SYSTEM */
+.page{
+    display:none;
+}
+
+.page.active{
+    display:block;
+}
+
+/* ตัวอย่างโครง */
+.box{
+    background:#5d9de7;
+    padding:30px;
+    border-radius:20px;
+}
+.borrow-layout{
+    display:flex;
+    gap:25px;
+    height:calc(100vh - 220px); /* พอดีกับพื้นที่สีขาว */
+}
+
+/* กรอบสีดำ */
+.book-list{
+    flex:2;
+    border:4px solid #646464;
+    border-radius:18px;
+    padding:15px;
+    overflow-y:auto;
+}
+
+/* หมวด */
+.category{
+    border:3px solid #5d9de7;
+    border-radius:15px;
+    padding:12px;
+    margin-bottom:20px;
+}
+
+.category h3{
+    margin-top:0;
+    color:#000000;
+}
+
+/* หนังสือแต่ละเล่ม */
+.book-item{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    background:#f2f2f2;
+    padding:10px;
+    border-radius:10px;
+    margin-bottom:10px;
+    cursor:pointer;
+}
+
+.book-item:hover{
+    background:#dbeaff;
+}
+
+.book-item img{
+    width:60px;
+    height:85px;
+    object-fit:cover;
+    border-radius:6px;
+}
+
+/* กรอบสีเหลือง */
+.book-detail{
+    flex:1;
+    border:4px solid #f5c400;
+    border-radius:20px;
+    padding:20px;
+    background:#fffdf2;
+    text-align:center;
+}
+
+.detail-img{
+    width: 325px;          /* ปรับความกว้าง (ลอง 200–260px) */
+    height: auto;          /* คงสัดส่วน */
+    object-fit: contain;   /* ไม่แตก */
+    display: block;
+    margin: 15px auto;
+    image-rendering: auto; /* ให้คม */
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+
+.borrow-btn{
+    display:block;
+    width:100%;
+    padding:14px;
+    background:#ffd000;
+    color:#000;
+    text-align:center;
+    border-radius:12px;
+    font-weight:bold;
+    text-decoration:none;
+}
+.borrow-btn:hover{
+    background:#ffbf00;
+}
+
+/* พื้นที่ใต้แถบสีน้ำเงิน */
+.content-area {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;   /* เว้นจากแถบสีน้ำเงิน */
+    padding: 20px;      /* เว้นจากขอบซ้าย-ขวา */
+}
+
+/* กรอบสีดำ */
+.book-list {
+    flex: 2;
+    border: 3px solid #5d9de7;
+    border-radius: 20px;
+    margin-top: 20px;   /* เว้นจากแถบสีน้ำเงิน */
+    padding: 20px;
+    background: #fff;
+}
+
+/* กรอบสีเหลือง */
+.book-detail {
+    flex: 1;
+    border: 3px solid #f2c200;
+    border-radius: 20px;
+    margin-top: 20px;   /* เว้นจากแถบสีน้ำเงิน */
+    padding: 20px;
+    background: #fffbea;
+}
+
+/* หมวด */
+.category {
+    color: rgb(0, 0, 0);
+    margin-bottom: 15px;
+}
+
+/* หนังสือ */
+.book-item img{
+    width: 80px;           /* ขนาดที่เหมาะกับรายการ */
+    height: auto;
+    object-fit: cover;
+    border-radius: 10px;
+    image-rendering: auto; /* ห้ามใช้ pixelated */
+}
+
+/* ปุ่ม */
+.book-item button {
+    margin-top: 10px;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 10px;
+    background: #1e88ff;
+    color: white;
+    cursor: pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="logo">📚 LIBRARY NAKHON PATHOM VOCATIONAL </div>
+
+        <div class="menu active" onclick="showPage('home', this)">
+    <i class="fa-solid fa-house"></i> หน้าแรก
+</div>
+
+<div class="menu" onclick="showPage('books', this)">
+    <i class="fa-solid fa-book"></i> ยืมหนังสือ
+</div>
+
+<div class="menu" onclick="showPage('return', this)">
+    <i class="fa-solid fa-arrow-right-arrow-left"></i> คืนหนังสือ
+</div>
+
+<div class="menu" onclick="showPage('logout', this)">
+    <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+</div>
+
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <!-- หน้าแรก -->
+        <div id="home" class="page active">
+            <div class="box"> WELCOME TO LIBRARY NAKHON PATHOM VOCATIONAL. </div>
+        </div>
+
+
+        <!-- ยืมหนังสือ -->
+        <div id="books" class="page ">
+           <div class="box"> ยืมหนังสือ </div>
+          <div class="borrow-layout">
+
+    <!-- กรอบสีดำ -->
+    <div class="book-list">
+
+        <!-- หมวดคอมพิวเตอร์ -->
+        <div class="category">
+            <h3>หมวด : คอมพิวเตอร์</h3>
+
+            <div class="book-item"
+     onclick="selectBook(
+        'การเขียนโปรแกรมเบื้องต้น',
+        'คอมพิวเตอร์',
+        'https://aimphan.co.th/wp-content/uploads/2020/09/%E0%B8%9B%E0%B8%81%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%81%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%99%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%81%E0%B8%81%E0%B8%A3%E0%B8%A1-scaled.jpg'
+     )">
+     
+    <img src="https://aimphan.co.th/wp-content/uploads/2020/09/%E0%B8%9B%E0%B8%81%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%81%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%99%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%81%E0%B8%81%E0%B8%A3%E0%B8%A1-scaled.jpg"
+         class="book-img">
+    <div class="book-title">การเขียนโปรแกรมเบื้องต้น</div>
+</div>
+
+
+            <div class="book-item" onclick="selectBook(
+                'ระบบฐานข้อมูล',
+                'คอมพิวเตอร์',
+                'https://aimphan.co.th/wp-content/uploads/2024/10/%E0%B8%9B%E0%B8%81-%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%81%E0%B8%81%E0%B8%A3%E0%B8%A1%E0%B8%90%E0%B8%B2%E0%B8%99%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B8%B9%E0%B8%A5_%E0%B8%9B%E0%B8%A7%E0%B8%8A.67.png'
+            )">
+                <img src="https://aimphan.co.th/wp-content/uploads/2024/10/%E0%B8%9B%E0%B8%81-%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%81%E0%B8%81%E0%B8%A3%E0%B8%A1%E0%B8%90%E0%B8%B2%E0%B8%99%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B8%B9%E0%B8%A5_%E0%B8%9B%E0%B8%A7%E0%B8%8A.67.png">
+                <span>ระบบฐานข้อมูล</span>
+            </div>
+        </div>
+
+        <!-- หมวดอาชีวอนามัย -->
+        <div class="category">
+            <h3>หมวด : อาชีวอนามัย</h3>
+
+            <div class="book-item" onclick="selectBook(
+                'อาชีวอนามัยและความปลอดภัย',
+                'อาชีวอนามัย',
+                'https://aimphan.co.th/wp-content/uploads/2019/08/%E0%B8%9B%E0%B8%81%E0%B8%AD%E0%B8%B2%E0%B8%8A%E0%B8%B5%E0%B8%A7-200x280.jpg'
+            )">
+                <img src="https://aimphan.co.th/wp-content/uploads/2019/08/%E0%B8%9B%E0%B8%81%E0%B8%AD%E0%B8%B2%E0%B8%8A%E0%B8%B5%E0%B8%A7-200x280.jpg">
+                <span>อาชีวอนามัยและความปลอดภัย</span>
+            </div>
+        </div>
+
+        <!-- หมวดหนังสือการ์ตน -->
+        <div class="category">
+            <h3>หมวด : หนังสือการ์ตน</h3>
+
+            <div class="book-item" onclick="selectBook(
+                'ล่าขุมทรัพย์สุดขอบฟ้าในจีน',
+                'หนังสือการ์ตน',
+                'https://platform-api.nanmeebooks.com/uploads/upload/file/cover_image/9789740574194.jpg'
+            )">
+                <img src="https://platform-api.nanmeebooks.com/uploads/upload/file/cover_image/9789740574194.jpg">
+                <span>ล่าขุมทรัพย์สุดขอบฟ้าในจีน</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- กรอบสีเหลือง -->
+    <div class="book-detail">
+        <h3>ข้อมูลหนังสือ</h3>
+
+        <img id="detailImg" src="" class="detail-img">
+
+        <p><b>ชื่อหนังสือ :</b> <span id="detailName">-</span></p>
+        <p><b>หมวด :</b> <span id="detailCategory">-</span></p>
+        
+        <a href="borrow.html" class="borrow-btn">ยืมหนังสือ</a>
+    </div>
+
+</div>
+
+        </div>
+
+        <!-- คืน -->
+        <div id="borrow" class="page">
+             <div class="box"> คืนหนังสือ </div>
+      <input type="text" placeholder="รหัสนักศึกษา">
+      <input type="text" placeholder="รหัสหนังสือ">
+      <button>บันทึกการคืน</button>
+        </div>
+
+        <!-- ออกจากระบบ -->
+        <div id="history" class="page">
+            <div class="box">ออกจากระบบ</div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function showPage(pageId, menu){
+const menuItems = document.querySelectorAll('.menu-item');
+
+menuItems.forEach(item => {
+    item.addEventListener('click', () => {
+
+        // เอา active ออกจากทุกเมนู
+        menuItems.forEach(i => i.classList.remove('active'));
+
+        // ใส่ active ให้เมนูที่คลิก
+        item.classList.add('active');
+    });
+});
+
+    // ซ่อนทุกหน้า
+    document.querySelectorAll('.page')
+        .forEach(p => p.classList.remove('active'));
+
+    // แสดงหน้าที่เลือก
+    document.getElementById(pageId)
+        .classList.add('active');
+
+
+    menu.classList.add('active');
+}
+function selectBook(name, category, img){
+    document.getElementById("detailName").innerText = name;
+    document.getElementById("detailCategory").innerText = category;
+    document.getElementById("detailImg").src = img;
+}
+function showPage(pageId) {
+    const pages = document.querySelectorAll('.page');
+    pages.forEach(p => p.classList.remove('active'));
+
+    document.getElementById(pageId).classList.add('active');
+}
+
+</script>
+
+</body>
+</html>
+
